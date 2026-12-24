@@ -216,6 +216,21 @@ public class LuckPermsPermissionProvider implements PermissionProvider {
     }
 
     @Override
+    public @NonNull Set<UUID> getUsersInGroup(@NonNull String group) {
+        Set<UUID> users = new HashSet<>(this.playerVirtualGroupsMap.getAllPlayersInGroup(group));
+        this.plugin.getUserManager().getAll().values().stream()
+                .filter(user -> userInGroup(user, group))
+                .map(User::getUniqueId)
+                .forEach(users::add);
+
+        if (this.delegateToHytaleProvider) {
+            users.addAll(this.hytaleProvider.getUsersInGroup(group));
+        }
+
+        return users;
+    }
+
+    @Override
     public @NonNull Set<UUID> addUserPermissions(@NonNull Collection<UUID> userUniqueIds, @NonNull Set<String> permissions) {
         return this.delegateToHytaleProvider
                 ? this.hytaleProvider.addUserPermissions(userUniqueIds, permissions)
@@ -227,6 +242,15 @@ public class LuckPermsPermissionProvider implements PermissionProvider {
         return this.delegateToHytaleProvider
                 ? this.hytaleProvider.removeUserPermissionFromAll(permission)
                 : Set.of();
+    }
+
+    @Override
+    public @NonNull Set<UUID> removeAllUsersFromGroup(@NonNull String group) {
+        Set<UUID> users = new HashSet<>(this.playerVirtualGroupsMap.removeAllPlayersFromGroup(group));
+        if (this.delegateToHytaleProvider) {
+            users.addAll(this.hytaleProvider.removeAllUsersFromGroup(group));
+        }
+        return users;
     }
 
     /**
@@ -250,6 +274,18 @@ public class LuckPermsPermissionProvider implements PermissionProvider {
 
         Tristate result = user.getCachedData().getPermissionData().checkPermission(permission, CheckOrigin.PLATFORM_API_HAS_PERMISSION).result();
         return inverted != result.asBoolean();
+    }
+
+    /**
+     * Checks if a LuckPerms user is in a given group.
+     *
+     * @param user the user
+     * @param group the group to check
+     * @return true if the user is in the group, false otherwise
+     */
+    private static boolean userInGroup(User user, String group) {
+        return user.getOwnInheritanceNodes(user.getQueryOptions()).stream()
+                .anyMatch(node -> node.getGroupName().equals(group));
     }
 
     /**

@@ -29,7 +29,7 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.event.EventPriority;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
 import me.lucko.luckperms.common.config.ConfigKeys;
@@ -60,13 +60,13 @@ public class FidorialConnectionListener extends AbstractConnectionListener {
     }
 
     public void register(final EventBus events) {
-        events.subscribe(PlayerLoginAttemptEvent.class, EventPriority.LOW, this::onLoginAttempt);
-        events.subscribe(PlayerLoginAttemptEvent.class, EventPriority.MONITOR, this::onLoginAttemptMonitor);
+        events.subscribe(ConnectionLoginAttemptEvent.class, EventPriority.LOW, this::onLoginAttempt);
+        events.subscribe(ConnectionLoginAttemptEvent.class, EventPriority.MONITOR, this::onLoginAttemptMonitor);
         events.subscribe(PlayerJoinEvent.class, EventPriority.NORMAL, this::onPlayerJoin);
         events.subscribe(PlayerQuitEvent.class, EventPriority.MONITOR, this::onPlayerQuit);
     }
 
-    private void onLoginAttempt(final PlayerLoginAttemptEvent e) {
+    private void onLoginAttempt(final ConnectionLoginAttemptEvent e) {
 
         final PlayerProfile profile = e.profile();
 
@@ -94,7 +94,7 @@ public class FidorialConnectionListener extends AbstractConnectionListener {
         }
     }
 
-    private void onLoginAttemptMonitor(final PlayerLoginAttemptEvent e) {
+    private void onLoginAttemptMonitor(final ConnectionLoginAttemptEvent e) {
         final UUID uniqueId = e.profile().uuid();
         if (this.deniedLogin.remove(uniqueId) && !e.isCancelled()) {
             this.plugin.getLogger().severe("Player connection was re-allowed for " + uniqueId);

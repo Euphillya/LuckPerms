@@ -26,7 +26,7 @@
 package me.lucko.luckperms.fidorial.util;
 
 import fr.fidorial.entity.player.Player;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -76,7 +76,7 @@ public final class FidorialCompat {
             PLATFORM_SERIALIZER_DESERIALIZE = serializerClass.getMethod("deserialize", Object.class);
             PLATFORM_SEND_MESSAGE = audienceClass.getMethod("sendMessage", componentClass);
             PLATFORM_PLAYER_KICK = Player.class.getMethod("kick", componentClass);
-            PLATFORM_LOGIN_ATTEMPT_REFUSE = PlayerLoginAttemptEvent.class.getMethod("refuse", componentClass);
+            PLATFORM_LOGIN_ATTEMPT_REFUSE = ConnectionLoginAttemptEvent.class.getMethod("refuse", componentClass);
             PLATFORM_WORLD_KEY = World.class.getMethod("key");
             PLATFORM_KEY_AS_STRING = keyClass.getMethod("asString");
             PLATFORM_SCHEDULER_EXECUTE = RegionizedScheduler.class.getMethod("execute", keyClass, ChunkPos.class, Runnable.class);
@@ -134,7 +134,7 @@ public final class FidorialCompat {
      * @param event the login attempt event
      * @param reason the message shown to the client
      */
-    public static void refuse(final PlayerLoginAttemptEvent event, final Component reason) {
+    public static void refuse(final ConnectionLoginAttemptEvent event, final Component reason) {
         try {
             PLATFORM_LOGIN_ATTEMPT_REFUSE.invoke(event, toPlatformComponent(reason));
         } catch (final ReflectiveOperationException e) {
